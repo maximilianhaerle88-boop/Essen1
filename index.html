@@ -1,0 +1,1995 @@
+```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darm- &amp; Ernährungstagebuch</title>
+  <style>
+    /* ==========================================================================
+       DESIGN-TOKENS & BASIS-STYLES
+       Ruhiges, kontraststarkes medizinisches Farbschema mit großen Touch-Zielen
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f6f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #e9eff3;
+      --text-main: #182631;
+      --text-muted: #526474;
+      --border: #d4dfe7;
+
+      /* Kategoriefarben */
+      --col-food: #1e7e5a;
+      --col-food-bg: #e8f6f0;
+      --col-drink: #1967b2;
+      --col-drink-bg: #e7f1fb;
+      --col-pain: #c43c35;
+      --col-pain-bg: #fdeceb;
+      --col-stool: #8c5828;
+      --col-stool-bg: #f6efe8;
+
+      /* Laktose-Badges */
+      --lac-yes: #b83227;
+      --lac-yes-bg: #fde8e6;
+      --lac-unsure: #a66300;
+      --lac-unsure-bg: #fff4df;
+      --lac-no: #1c7451;
+      --lac-no-bg: #e6f5ee;
+
+      --primary: #175c8f;
+      --primary-hover: #114770;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 2px 10px rgba(24, 38, 49, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       LAYOUT & HEADER
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       BUTTONS & FORMULARELEMENTE
+       ========================================================================== */
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 10px 14px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.86rem;
+    }
+
+    button.btn-danger {
+      color: #b83227;
+      border-color: #f0c2be;
+      background: #fff8f7;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       SCHNELLEINGABE-TABS & FORMULAR
+       ========================================================================== */
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .cat-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .cat-tab {
+      flex-direction: column;
+      padding: 12px 8px;
+      min-height: 68px;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.92rem;
+    }
+
+    .cat-tab[data-cat="food"].active {
+      border-color: var(--col-food);
+      background: var(--col-food-bg);
+      color: var(--col-food);
+    }
+
+    .cat-tab[data-cat="drink"].active {
+      border-color: var(--col-drink);
+      background: var(--col-drink-bg);
+      color: var(--col-drink);
+    }
+
+    .cat-tab[data-cat="pain"].active {
+      border-color: var(--col-pain);
+      background: var(--col-pain-bg);
+      color: var(--col-pain);
+    }
+
+    .cat-tab[data-cat="stool"].active {
+      border-color: var(--col-stool);
+      background: var(--col-stool-bg);
+      color: var(--col-stool);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23, 92, 143, 0.15);
+    }
+
+    /* Radio / Auswahl-Pills für Laktose, Trinkmenge, Symptome */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .pill-btn.selected {
+      border-color: var(--primary);
+      background: #e7f1fa;
+      color: var(--primary);
+    }
+
+    .pill-btn[data-val="no"].selected {
+      border-color: var(--lac-no);
+      background: var(--lac-no-bg);
+      color: var(--lac-no);
+    }
+
+    .pill-btn[data-val="yes"].selected {
+      border-color: var(--lac-yes);
+      background: var(--lac-yes-bg);
+      color: var(--lac-yes);
+    }
+
+    .pill-btn[data-val="unsure"].selected {
+      border-color: var(--lac-unsure);
+      background: var(--lac-unsure-bg);
+      color: var(--lac-unsure);
+    }
+
+    /* Schmerzskala 0 - 10 */
+    .pain-scale {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 5px;
+    }
+
+    @media (max-width: 600px) {
+      .pain-scale {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .pain-btn {
+      min-height: 48px;
+      padding: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+    }
+
+    .pain-btn.selected {
+      border-color: #182631;
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.16);
+    }
+
+    .pain-desc-box {
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Bristol-Stuhlformen-Skala */
+    .bristol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px;
+    }
+
+    .bristol-card {
+      text-align: left;
+      justify-content: flex-start;
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 10px 12px;
+      min-height: 66px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      gap: 3px;
+    }
+
+    .bristol-card.selected {
+      border-color: var(--col-stool);
+      background: var(--col-stool-bg);
+    }
+
+    .bristol-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: var(--col-stool);
+    }
+
+    .bristol-desc {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       DASHBOARD: FILTER, KENNZAHLEN & VERLAUFSGRAFIK
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pills button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      position: relative;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 250px;
+      position: relative;
+    }
+
+    canvas#trendCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       CHRONOLOGISCHER ZEITSTRAHL
+       ========================================================================== */
+    .day-group {
+      margin-bottom: 20px;
+    }
+
+    .day-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .day-heading {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--bg-subtle);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .tl-item {
+      position: relative;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -21px;
+      top: 15px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px var(--border);
+    }
+
+    .tl-item[data-cat="food"] .tl-dot { background: var(--col-food); }
+    .tl-item[data-cat="drink"] .tl-dot { background: var(--col-drink); }
+    .tl-item[data-cat="pain"] .tl-dot { background: var(--col-pain); }
+    .tl-item[data-cat="stool"] .tl-dot { background: var(--col-stool); }
+
+    .tl-item.has-lactose {
+      border-left: 4px solid var(--lac-yes);
+    }
+
+    .tl-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tl-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .tl-time {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-food { background: var(--col-food-bg); color: var(--col-food); }
+    .badge-drink { background: var(--col-drink-bg); color: var(--col-drink); }
+    .badge-pain { background: var(--col-pain-bg); color: var(--col-pain); }
+    .badge-stool { background: var(--col-stool-bg); color: var(--col-stool); }
+
+    .badge-lac-yes { background: var(--lac-yes-bg); color: var(--lac-yes); }
+    .badge-lac-unsure { background: var(--lac-unsure-bg); color: var(--lac-unsure); }
+    .badge-lac-no { background: var(--lac-no-bg); color: var(--lac-no); }
+
+    .tl-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      word-wrap: break-word;
+    }
+
+    .tl-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .tl-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    /* ==========================================================================
+       BENACHRICHTIGUNGEN / MODAL (Kein alert/confirm!)
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #182631;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 100;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 38, 49, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+
+    .modal-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.1rem;
+    }
+
+    .modal-box p {
+      margin: 0 0 18px 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       DRUCKANSICHT FÜR ARZTTERMIN (@media print)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #fff;
+        font-size: 11pt;
+      }
+      .app-header,
+      #entrySection,
+      .header-actions,
+      .filter-bar,
+      .tl-actions,
+      #dataSection,
+      .toast,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+        gap: 12px;
+      }
+      .card, .kpi-card {
+        box-shadow: none;
+        border: 1px solid #bbb;
+        break-inside: avoid;
+      }
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #182631;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .day-group {
+        break-inside: avoid;
+      }
+    }
+
+    .print-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KOPFZEILE -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6"/><path d="M9 16h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Darm- &amp; Ernährungstagebuch</h1>
+          <p>Essen, Trinken, Schmerzen &amp; Stuhlgang im Blick</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-sm" onclick="window.print()" title="Druckansicht für den Arzttermin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Arzt-Druckansicht
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- NUR IM DRUCK SICHTBARER KOPF -->
+    <div class="print-header">
+      <h2 style="margin:0 0 4px 0;">Darm-, Ernährungs- und Symptomprotokoll</h2>
+      <div id="printMeta" style="font-size:10pt; color:#444;"></div>
+    </div>
+
+    <!-- ======================================================================
+         1. SCHNELLEINGABE
+         ====================================================================== -->
+    <section class="card" id="entrySection" aria-labelledby="entryHeading">
+      <div class="card-header">
+        <h2 class="card-title" id="entryHeading">
+          <span id="formModeTitle">Neuer Eintrag</span>
+        </h2>
+        <button type="button" id="cancelEditBtn" class="btn-sm btn-danger" style="display:none;" onclick="resetForm()">
+          Bearbeitung abbrechen
+        </button>
+      </div>
+
+      <!-- Kategorie-Tabs -->
+      <div class="cat-tabs" role="tablist" aria-label="Kategorie wählen">
+        <button type="button" class="cat-tab active" data-cat="food" role="tab" aria-selected="true" onclick="selectCategory('food')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          <span>Essen</span>
+        </button>
+        <button type="button" class="cat-tab" data-cat="drink" role="tab" aria-selected="false" onclick="selectCategory('drink')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+          <span>Trinken</span>
+        </button>
+        <button type="button" class="cat-tab" data-cat="pain" role="tab" aria-selected="false" onclick="selectCategory('pain')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Schmerzskala</span>
+        </button>
+        <button type="button" class="cat-tab" data-cat="stool" role="tab" aria-selected="false" onclick="selectCategory('stool')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          <span>Stuhlgang</span>
+        </button>
+      </div>
+
+      <form id="entryForm" onsubmit="handleFormSubmit(event)">
+        <input type="hidden" id="editId" value="" />
+
+        <div class="form-grid">
+          <!-- Datum & Uhrzeit -->
+          <div class="form-group">
+            <label for="entryDate">Datum</label>
+            <input type="date" id="entryDate" required />
+          </div>
+          <div class="form-group">
+            <label for="entryTime">Uhrzeit</label>
+            <input type="time" id="entryTime" required />
+          </div>
+
+          <!-- FELDER FÜR ESSEN -->
+          <div id="fields-food" class="form-group full" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="form-group">
+              <label for="foodName">Was wurde gegessen? (Mahlzeit / Lebensmittel)</label>
+              <input type="text" id="foodName" placeholder="z. B. Haferflocken mit Milch, Toast mit Käse, Nudeln..." />
+            </div>
+            <div class="form-group">
+              <label>Laktose-Kennzeichnung</label>
+              <div class="pill-group" id="foodLactoseGroup">
+                <button type="button" class="pill-btn selected" data-val="no" onclick="setPill('foodLactoseGroup', 'no')">Laktosefrei / Ohne Milch</button>
+                <button type="button" class="pill-btn" data-val="yes" onclick="setPill('foodLactoseGroup', 'yes')">Enthält Laktose</button>
+                <button type="button" class="pill-btn" data-val="unsure" onclick="setPill('foodLactoseGroup', 'unsure')">Unsicher / Versteckt</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FELDER FÜR TRINKEN -->
+          <div id="fields-drink" class="form-group full" style="display:none; flex-direction:column; gap:14px;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="drinkName">Welches Getränk?</label>
+                <input type="text" id="drinkName" placeholder="z. B. Wasser, Tee, Kakao, Milch, Apfelschorle..." />
+              </div>
+              <div class="form-group">
+                <label for="drinkAmount">Menge in ml</label>
+                <input type="number" id="drinkAmount" min="10" max="3000" step="10" value="200" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Schnellwahl Menge</label>
+              <div class="pill-group">
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('drinkAmount').value=100">100 ml</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('drinkAmount').value=200">200 ml</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('drinkAmount').value=250">250 ml</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('drinkAmount').value=300">300 ml</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('drinkAmount').value=500">500 ml</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Laktose-Kennzeichnung</label>
+              <div class="pill-group" id="drinkLactoseGroup">
+                <button type="button" class="pill-btn selected" data-val="no" onclick="setPill('drinkLactoseGroup', 'no')">Laktosefrei</button>
+                <button type="button" class="pill-btn" data-val="yes" onclick="setPill('drinkLactoseGroup', 'yes')">Enthält Laktose</button>
+                <button type="button" class="pill-btn" data-val="unsure" onclick="setPill('drinkLactoseGroup', 'unsure')">Unsicher</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FELDER FÜR SCHMERZSKALA -->
+          <div id="fields-pain" class="form-group full" style="display:none; flex-direction:column; gap:14px;">
+            <div class="form-group">
+              <label>Schmerzstärke (0 = kein Schmerz, 10 = sehr stark)</label>
+              <div class="pain-scale" id="painScaleGrid"></div>
+              <div class="pain-desc-box" id="painDescBox">
+                <span id="painDescText">Stufe 2: Leichter Schmerz – gut ablenkbar</span>
+                <strong id="painSelectedVal">2 / 10</strong>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Art / Ort der Beschwerden (Mehrfachauswahl möglich)</label>
+              <div class="pill-group" id="painSymptomsGroup">
+                <button type="button" class="pill-btn" data-val="Bauchkrämpfe" onclick="toggleMultiPill(this)">Bauchkrämpfe</button>
+                <button type="button" class="pill-btn" data-val="Blähungen / Luft" onclick="toggleMultiPill(this)">Blähungen / Luft</button>
+                <button type="button" class="pill-btn" data-val="Übelkeit" onclick="toggleMultiPill(this)">Übelkeit</button>
+                <button type="button" class="pill-btn" data-val="Druckgefühl" onclick="toggleMultiPill(this)">Druckgefühl</button>
+                <button type="button" class="pill-btn" data-val="Völlegefühl" onclick="toggleMultiPill(this)">Völlegefühl</button>
+                <button type="button" class="pill-btn" data-val="Grummeln" onclick="toggleMultiPill(this)">Grummeln</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FELDER FÜR STUHLGANG -->
+          <div id="fields-stool" class="form-group full" style="display:none; flex-direction:column; gap:14px;">
+            <div class="form-group">
+              <label>Bristol-Stuhlformen-Skala (Typ 1 bis Typ 7)</label>
+              <div class="bristol-grid" id="bristolGrid"></div>
+            </div>
+            <div class="form-group">
+              <label>Auffälligkeiten (optional, Mehrfachauswahl)</label>
+              <div class="pill-group" id="stoolFlagsGroup">
+                <button type="button" class="pill-btn" data-val="Sehr dringend" onclick="toggleMultiPill(this)">Sehr dringend</button>
+                <button type="button" class="pill-btn" data-val="Schleim" onclick="toggleMultiPill(this)">Schleim</button>
+                <button type="button" class="pill-btn" data-val="Blut" onclick="toggleMultiPill(this)">Blut</button>
+                <button type="button" class="pill-btn" data-val="Unverdaute Reste" onclick="toggleMultiPill(this)">Unverdaute Reste</button>
+                <button type="button" class="pill-btn" data-val="Sehr hell / fettig" onclick="toggleMultiPill(this)">Sehr hell / fettig</button>
+                <button type="button" class="pill-btn" data-val="Nächtlich" onclick="toggleMultiPill(this)">Nächtlich</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTIZ (für alle Kategorien) -->
+          <div class="form-group full">
+            <label for="entryNote">Notiz / Besonderheiten (optional)</label>
+            <input type="text" id="entryNote" placeholder="z. B. Schmerzen 45 Min. nach dem Essen, Medikament genommen..." />
+          </div>
+
+          <div class="form-group full">
+            <button type="submit" class="btn-primary" id="submitBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Eintrag speichern</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ======================================================================
+         2. DASHBOARD: FILTER & KENNZAHLEN
+         ====================================================================== -->
+    <section class="card" aria-label="Zeitraumfilter">
+      <div class="filter-bar">
+        <div class="filter-pills" id="rangeFilterGroup">
+          <button type="button" class="btn-sm active" data-range="today" onclick="setRangeFilter('today')">Heute</button>
+          <button type="button" class="btn-sm" data-range="7d" onclick="setRangeFilter('7d')">Letzte 7 Tage</button>
+          <button type="button" class="btn-sm" data-range="30d" onclick="setRangeFilter('30d')">Letzte 30 Tage</button>
+          <button type="button" class="btn-sm" data-range="all" onclick="setRangeFilter('all')">Alle</button>
+        </div>
+        <div id="rangeSummaryText" style="font-size:0.88rem; color:var(--text-muted); font-weight:600;"></div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Kennzahlen">
+      <div class="kpi-card">
+        <span class="kpi-label">Ø Schmerzlevel</span>
+        <span class="kpi-value" id="kpiPain" style="color:var(--col-pain);">–</span>
+        <span class="kpi-sub" id="kpiPainSub">Keine Schmerzwerte</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Stuhlgänge</span>
+        <span class="kpi-value" id="kpiStool" style="color:var(--col-stool);">0</span>
+        <span class="kpi-sub" id="kpiStoolSub">Im gewählten Zeitraum</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Laktose-Kontakte</span>
+        <span class="kpi-value" id="kpiLactose" style="color:var(--lac-yes);">0</span>
+        <span class="kpi-sub" id="kpiLactoseSub">Davon 0 unsicher</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Trinkmenge gesamt</span>
+        <span class="kpi-value" id="kpiDrink" style="color:var(--col-drink);">0 ml</span>
+        <span class="kpi-sub" id="kpiDrinkSub">0 Getränke erfasst</span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. VERLAUFSGRAFIK (MUSTERERKENNUNG)
+         ====================================================================== -->
+    <section class="card" aria-labelledby="chartHeading">
+      <div class="card-header">
+        <h2 class="card-title" id="chartHeading">Verlauf &amp; Laktose-Zusammenhang</h2>
+        <span style="font-size:0.82rem; color:var(--text-muted);">Zeitlicher Vergleich von Schmerz, Stuhlgang &amp; Laktose</span>
+      </div>
+      <div class="chart-wrapper">
+        <div class="chart-container" id="chartContainer">
+          <canvas id="trendCanvas"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#c43c35;"></span> Schmerzstärke (0–10)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#8c5828;"></span> Stuhlgang (Bristol 1–7)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#b83227; border-radius:2px;"></span> Mahlzeit/Getränk mit Laktose</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#d98200; border-radius:2px;"></span> Laktose unsicher</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. CHRONOLOGISCHER ZEITSTRAHL
+         ====================================================================== -->
+    <section class="card" aria-labelledby="timelineHeading">
+      <div class="card-header">
+        <h2 class="card-title" id="timelineHeading">Chronologischer Tagesverlauf</h2>
+        <div class="filter-pills" id="catFilterGroup">
+          <button type="button" class="btn-sm active" data-catfilter="all" onclick="setCatFilter('all')">Alle</button>
+          <button type="button" class="btn-sm" data-catfilter="food" onclick="setCatFilter('food')">Essen</button>
+          <button type="button" class="btn-sm" data-catfilter="drink" onclick="setCatFilter('drink')">Trinken</button>
+          <button type="button" class="btn-sm" data-catfilter="pain" onclick="setCatFilter('pain')">Schmerz</button>
+          <button type="button" class="btn-sm" data-catfilter="stool" onclick="setCatFilter('stool')">Stuhlgang</button>
+        </div>
+      </div>
+      <div id="timelineContainer"></div>
+    </section>
+
+    <!-- ======================================================================
+         5. DATENVERWALTUNG, EXPORT & BACKUP
+         ====================================================================== -->
+    <section class="card" id="dataSection" aria-labelledby="dataHeading">
+      <div class="card-header">
+        <h2 class="card-title" id="dataHeading">Datenverwaltung &amp; Arzt-Export</h2>
+      </div>
+      <p style="margin:0 0 12px 0; font-size:0.9rem; color:var(--text-muted);">
+        Alle Einträge werden ausschließlich lokal auf diesem Gerät im Browser gespeichert. Erstellen Sie regelmäßig ein Backup oder exportieren Sie die Daten für den Kinder- bzw. Gastroenterologen.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button type="button" onclick="exportCSV()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          CSV-Export (Excel / Arzt)
+        </button>
+        <button type="button" onclick="exportJSON()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+          JSON-Backup sichern
+        </button>
+        <button type="button" onclick="document.getElementById('importFileInput').click()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          JSON-Backup laden
+        </button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+        <button type="button" class="btn-sm" onclick="loadDemoData()" style="margin-left:auto;">
+          Beispieldaten einfügen
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOAST-MELDUNG -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- BESTÄTIGUNGS-MODAL (ersetzt confirm()) -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">Eintrag löschen?</h3>
+      <p id="modalMessage">Möchten Sie diesen Eintrag wirklich unwiderruflich entfernen?</p>
+      <div class="modal-actions">
+        <button type="button" onclick="closeModal()">Abbrechen</button>
+        <button type="button" class="btn-danger" id="modalConfirmBtn">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DATENMODELLE & KONSTANTEN
+       ========================================================================== */
+    const STORAGE_KEY = "darm_ernaehrung_tagebuch_v1";
+
+    const PAIN_LEVELS = [
+      { val: 0, bg: "#e8f6f0", fg: "#165c42", desc: "Stufe 0: Gar keine Schmerzen – alles fühlt sich gut an" },
+      { val: 1, bg: "#eef7e8", fg: "#2b6118", desc: "Stufe 1: Kaum spürbar – ganz leichtes Ziehen" },
+      { val: 2, bg: "#f4f8e1", fg: "#466312", desc: "Stufe 2: Leichter Schmerz – beim Spielen gut ablenkbar" },
+      { val: 3, bg: "#fbf7dc", fg: "#6e5c0c", desc: "Stufe 3: Spürbarer Schmerz – stört etwas, Alltag geht" },
+      { val: 4, bg: "#fef1d6", fg: "#854c08", desc: "Stufe 4: Mäßiger Schmerz – man muss öfter daran denken" },
+      { val: 5, bg: "#fee6ce", fg: "#943e08", desc: "Stufe 5: Deutlicher Schmerz – Pause oder Hinlegen tut gut" },
+      { val: 6, bg: "#fdd8c5", fg: "#9e2f0c", desc: "Stufe 6: Unangenehmer Schmerz – Spielen fällt schwer" },
+      { val: 7, bg: "#fcc6bc", fg: "#a32114", desc: "Stufe 7: Starker Schmerz – deutliche Beeinträchtigung" },
+      { val: 8, bg: "#fab2b2", fg: "#9c1616", desc: "Stufe 8: Sehr starker Schmerz – kaum Ablenkung möglich" },
+      { val: 9, bg: "#f69c9c", fg: "#8a0e0e", desc: "Stufe 9: Extrem starker Schmerz – sehr belastend" },
+      { val: 10, bg: "#ef8282", fg: "#750808", desc: "Stufe 10: Stärkster vorstellbarer Schmerz" }
+    ];
+
+    const BRISTOL_TYPES = [
+      { type: 1, title: "Typ 1 – Einzelne harte Kügelchen", desc: "Wie Nüsse, schwer auszuscheiden (starke Verstopfung)" },
+      { type: 2, title: "Typ 2 – Wurstförmig, klumpig", desc: "Fest und knollig (leichte Verstopfung)" },
+      { type: 3, title: "Typ 3 – Wurstförmig mit Rissen", desc: "Rissige Oberfläche, sonst normal" },
+      { type: 4, title: "Typ 4 – Glatt und weich", desc: "Wie eine glatte Wurst oder Schlange (ideal)" },
+      { type: 5, title: "Typ 5 – Weiche Einzelstücke", desc: "Klar begrenzte Ränder, leicht auszuscheiden" },
+      { type: 6, title: "Typ 6 – Breiig / flockig", desc: "Fransige Ränder, sehr weich (leichter Durchfall)" },
+      { type: 7, title: "Typ 7 – Komplett flüssig", desc: "Wässrig, keine festen Bestandteile (Durchfall)" }
+    ];
+
+    /* ==========================================================================
+       APP-ZUSTAND
+       ========================================================================== */
+    let entries = [];
+    let currentCategory = "food";
+    let selectedPain = 2;
+    let selectedBristol = 4;
+    let rangeFilter = "today";
+    let catFilter = "all";
+    let modalCallback = null;
+
+    /* ==========================================================================
+       INITIALISIERUNG
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadFromStorage();
+      buildPainScaleUI();
+      buildBristolUI();
+      setNowDateTime();
+      renderAll();
+    });
+
+    window.addEventListener("resize", () => {
+      drawTrendChart();
+    });
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        entries = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(entries)) entries = [];
+      } catch (err) {
+        console.error("Fehler beim Laden aus localStorage:", err);
+        entries = [];
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (err) {
+        showToast("Speicherfehler im Browser. Bitte JSON-Backup sichern.");
+      }
+    }
+
+    function setNowDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("entryDate").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("entryTime").value = `${hh}:${min}`;
+    }
+
+    /* ==========================================================================
+       UI-AUFBAU FÜR SCHMERZSKALA & BRISTOL-SKALA
+       ========================================================================== */
+    function buildPainScaleUI() {
+      const grid = document.getElementById("painScaleGrid");
+      grid.innerHTML = "";
+      PAIN_LEVELS.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pain-btn" + (item.val === selectedPain ? " selected" : "");
+        btn.textContent = item.val;
+        btn.style.background = item.bg;
+        btn.style.color = item.fg;
+        btn.setAttribute("aria-label", item.desc);
+        btn.onclick = () => selectPainLevel(item.val);
+        grid.appendChild(btn);
+      });
+      updatePainDesc();
+    }
+
+    function selectPainLevel(val) {
+      selectedPain = val;
+      document.querySelectorAll("#painScaleGrid .pain-btn").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx === val);
+      });
+      updatePainDesc();
+    }
+
+    function updatePainDesc() {
+      const info = PAIN_LEVELS[selectedPain];
+      const box = document.getElementById("painDescBox");
+      box.style.background = info.bg;
+      box.style.color = info.fg;
+      document.getElementById("painDescText").textContent = info.desc;
+      document.getElementById("painSelectedVal").textContent = `${info.val} / 10`;
+    }
+
+    function buildBristolUI() {
+      const grid = document.getElementById("bristolGrid");
+      grid.innerHTML = "";
+      BRISTOL_TYPES.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bristol-card" + (item.type === selectedBristol ? " selected" : "");
+        btn.dataset.type = item.type;
+        btn.innerHTML = `
+          <div class="bristol-head">
+            <span>${item.title}</span>
+          </div>
+          <div class="bristol-desc">${item.desc}</div>
+        `;
+        btn.onclick = () => selectBristolType(item.type);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectBristolType(type) {
+      selectedBristol = type;
+      document.querySelectorAll("#bristolGrid .bristol-card").forEach(card => {
+        card.classList.toggle("selected", Number(card.dataset.type) === type);
+      });
+    }
+
+    /* ==========================================================================
+       FORMULAR-INTERAKTIONEN
+       ========================================================================== */
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-tab").forEach(tab => {
+        const active = tab.dataset.cat === cat;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      ["food", "drink", "pain", "stool"].forEach(c => {
+        const el = document.getElementById(`fields-${c}`);
+        el.style.display = c === cat ? "flex" : "none";
+      });
+    }
+
+    function setPill(groupId, val) {
+      document.querySelectorAll(`#${groupId} .pill-btn`).forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === val);
+      });
+    }
+
+    function getSelectedPill(groupId) {
+      const active = document.querySelector(`#${groupId} .pill-btn.selected`);
+      return active ? active.dataset.val : "no";
+    }
+
+    function toggleMultiPill(btn) {
+      btn.classList.toggle("selected");
+    }
+
+    function getMultiPills(groupId) {
+      return Array.from(document.querySelectorAll(`#${groupId} .pill-btn.selected`))
+        .map(b => b.dataset.val);
+    }
+
+    function setMultiPills(groupId, values) {
+      document.querySelectorAll(`#${groupId} .pill-btn`).forEach(btn => {
+        btn.classList.toggle("selected", Array.isArray(values) && values.includes(btn.dataset.val));
+      });
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById("entryDate").value;
+      const time = document.getElementById("entryTime").value;
+      const note = document.getElementById("entryNote").value.trim();
+      const editId = document.getElementById("editId").value;
+
+      if (!date || !time) {
+        showToast("Bitte Datum und Uhrzeit angeben.");
+        return;
+      }
+
+      const timestamp = new Date(`${date}T${time}:00`).getTime();
+      const entry = {
+        id: editId || ("id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
+        category: currentCategory,
+        date,
+        time,
+        timestamp,
+        note
+      };
+
+      if (currentCategory === "food") {
+        const foodName = document.getElementById("foodName").value.trim();
+        if (!foodName) {
+          showToast("Bitte eingeben, was gegessen wurde.");
+          document.getElementById("foodName").focus();
+          return;
+        }
+        entry.foodName = foodName;
+        entry.lactose = getSelectedPill("foodLactoseGroup");
+      } else if (currentCategory === "drink") {
+        const drinkName = document.getElementById("drinkName").value.trim();
+        const drinkAmount = parseInt(document.getElementById("drinkAmount").value, 10) || 0;
+        if (!drinkName) {
+          showToast("Bitte ein Getränk eingeben.");
+          document.getElementById("drinkName").focus();
+          return;
+        }
+        entry.drinkName = drinkName;
+        entry.drinkAmount = drinkAmount;
+        entry.lactose = getSelectedPill("drinkLactoseGroup");
+      } else if (currentCategory === "pain") {
+        entry.painLevel = selectedPain;
+        entry.painSymptoms = getMultiPills("painSymptomsGroup");
+      } else if (currentCategory === "stool") {
+        entry.bristolType = selectedBristol;
+        entry.stoolFlags = getMultiPills("stoolFlagsGroup");
+      }
+
+      if (editId) {
+        const idx = entries.findIndex(item => item.id === editId);
+        if (idx !== -1) entries[idx] = entry;
+        showToast("Eintrag wurde aktualisiert.");
+      } else {
+        entries.push(entry);
+        showToast("Eintrag gespeichert.");
+      }
+
+      saveToStorage();
+      resetForm(false);
+      renderAll();
+    }
+
+    function resetForm(resetTime = true) {
+      document.getElementById("editId").value = "";
+      document.getElementById("formModeTitle").textContent = "Neuer Eintrag";
+      document.getElementById("submitBtn").querySelector("span").textContent = "Eintrag speichern";
+      document.getElementById("cancelEditBtn").style.display = "none";
+
+      document.getElementById("foodName").value = "";
+      setPill("foodLactoseGroup", "no");
+
+      document.getElementById("drinkName").value = "";
+      document.getElementById("drinkAmount").value = 200;
+      setPill("drinkLactoseGroup", "no");
+
+      selectPainLevel(2);
+      setMultiPills("painSymptomsGroup", []);
+
+      selectBristolType(4);
+      setMultiPills("stoolFlagsGroup", []);
+
+      document.getElementById("entryNote").value = "";
+      if (resetTime) setNowDateTime();
+    }
+
+    function editEntry(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+
+      selectCategory(item.category);
+      document.getElementById("editId").value = item.id;
+      document.getElementById("entryDate").value = item.date;
+      document.getElementById("entryTime").value = item.time;
+      document.getElementById("entryNote").value = item.note || "";
+
+      if (item.category === "food") {
+        document.getElementById("foodName").value = item.foodName || "";
+        setPill("foodLactoseGroup", item.lactose || "no");
+      } else if (item.category === "drink") {
+        document.getElementById("drinkName").value = item.drinkName || "";
+        document.getElementById("drinkAmount").value = item.drinkAmount || 200;
+        setPill("drinkLactoseGroup", item.lactose || "no");
+      } else if (item.category === "pain") {
+        selectPainLevel(typeof item.painLevel === "number" ? item.painLevel : 2);
+        setMultiPills("painSymptomsGroup", item.painSymptoms || []);
+      } else if (item.category === "stool") {
+        selectBristolType(item.bristolType || 4);
+        setMultiPills("stoolFlagsGroup", item.stoolFlags || []);
+      }
+
+      document.getElementById("formModeTitle").textContent = "Eintrag bearbeiten";
+      document.getElementById("submitBtn").querySelector("span").textContent = "Änderungen speichern";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("entrySection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function askDeleteEntry(id) {
+      openModal("Eintrag löschen?", "Möchten Sie diesen Eintrag wirklich entfernen?", () => {
+        entries = entries.filter(e => e.id !== id);
+        saveToStorage();
+        renderAll();
+        showToast("Eintrag gelöscht.");
+      });
+    }
+
+    /* ==========================================================================
+       FILTERUNG & AUSWERTUNG
+       ========================================================================== */
+    function setRangeFilter(range) {
+      rangeFilter = range;
+      document.querySelectorAll("#rangeFilterGroup button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.range === range);
+      });
+      renderAll();
+    }
+
+    function setCatFilter(cat) {
+      catFilter = cat;
+      document.querySelectorAll("#catFilterGroup button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.catfilter === cat);
+      });
+      renderTimeline();
+    }
+
+    function getFilteredByRange() {
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      let minTs = 0;
+      if (rangeFilter === "today") {
+        minTs = new Date(`${todayStr}T00:00:00`).getTime();
+      } else if (rangeFilter === "7d") {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 6);
+        d.setHours(0, 0, 0, 0);
+        minTs = d.getTime();
+      } else if (rangeFilter === "30d") {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 29);
+        d.setHours(0, 0, 0, 0);
+        minTs = d.getTime();
+      }
+
+      return entries
+        .filter(e => e.timestamp >= minTs)
+        .sort((a, b) => a.timestamp - b.timestamp);
+    }
+
+    function renderAll() {
+      const rangeEntries = getFilteredByRange();
+      updateRangeSummary(rangeEntries);
+      updateKPIs(rangeEntries);
+      drawTrendChart(rangeEntries);
+      renderTimeline(rangeEntries);
+    }
+
+    function updateRangeSummary(list) {
+      const labels = {
+        today: "Heute",
+        "7d": "Letzte 7 Tage",
+        "30d": "Letzte 30 Tage",
+        all: "Gesamter Zeitraum"
+      };
+      const text = `${labels[rangeFilter]} • ${list.length} ${list.length === 1 ? "Eintrag" : "Einträge"}`;
+      document.getElementById("rangeSummaryText").textContent = text;
+      document.getElementById("printMeta").textContent = `Ausdruck vom ${new Date().toLocaleDateString("de-DE")} | Filter: ${text}`;
+    }
+
+    function updateKPIs(list) {
+      // Schmerz
+      const pains = list.filter(e => e.category === "pain");
+      if (pains.length > 0) {
+        const avg = pains.reduce((sum, e) => sum + e.painLevel, 0) / pains.length;
+        const max = Math.max(...pains.map(e => e.painLevel));
+        document.getElementById("kpiPain").textContent = avg.toFixed(1).replace(".", ",") + " / 10";
+        document.getElementById("kpiPainSub").textContent = `${pains.length}x erfasst (Max: ${max})`;
+      } else {
+        document.getElementById("kpiPain").textContent = "–";
+        document.getElementById("kpiPainSub").textContent = "Keine Schmerzwerte";
+      }
+
+      // Stuhlgang
+      const stools = list.filter(e => e.category === "stool");
+      document.getElementById("kpiStool").textContent = stools.length;
+      if (stools.length > 0) {
+        const loose = stools.filter(s => s.bristolType >= 6).length;
+        document.getElementById("kpiStoolSub").textContent = loose > 0 ? `Davon ${loose}x breiig/flüssig` : "Kein Durchfall (Typ 6–7)";
+      } else {
+        document.getElementById("kpiStoolSub").textContent = "Keine Einträge";
+      }
+
+      // Laktose
+      const lacYes = list.filter(e => (e.category === "food" || e.category === "drink") && e.lactose === "yes").length;
+      const lacUnsure = list.filter(e => (e.category === "food" || e.category === "drink") && e.lactose === "unsure").length;
+      document.getElementById("kpiLactose").textContent = lacYes;
+      document.getElementById("kpiLactoseSub").textContent = `Zusätzlich ${lacUnsure}x unsicher`;
+
+      // Trinkmenge
+      const drinks = list.filter(e => e.category === "drink");
+      const totalMl = drinks.reduce((sum, d) => sum + (Number(d.drinkAmount) || 0), 0);
+      document.getElementById("kpiDrink").textContent = totalMl >= 1000
+        ? (totalMl / 1000).toFixed(2).replace(".", ",") + " L"
+        : totalMl + " ml";
+      document.getElementById("kpiDrinkSub").textContent = `${drinks.length} ${drinks.length === 1 ? "Getränk" : "Getränke"} erfasst`;
+    }
+
+    /* ==========================================================================
+       HTML5 CANVAS VERLAUFSGRAFIK (OHNE EXTERNE BIBLIOTHEKEN)
+       ========================================================================== */
+    function drawTrendChart(list = getFilteredByRange()) {
+      const container = document.getElementById("chartContainer");
+      const canvas = document.getElementById("trendCanvas");
+      if (!container || !canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(280, rect.width);
+      const height = Math.max(220, rect.height);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 22, right: 18, bottom: 34, left: 34 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      // Hintergrundraster (0 bis 10)
+      ctx.strokeStyle = "#e3ebf0";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#526474";
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let v = 0; v <= 10; v += 2) {
+        const y = pad.top + plotH - (v / 10) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.fillText(String(v), pad.left - 7, y);
+      }
+
+      if (list.length === 0) {
+        ctx.fillStyle = "#526474";
+        ctx.textAlign = "center";
+        ctx.font = "14px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("Noch keine Einträge im gewählten Zeitraum vorhanden.", width / 2, height / 2);
+        return;
+      }
+
+      // Zeitachse bestimmen
+      let minT = list[0].timestamp;
+      let maxT = list[list.length - 1].timestamp;
+      if (minT === maxT) {
+        minT -= 3600 * 1000 * 2;
+        maxT += 3600 * 1000 * 2;
+      }
+      const getX = ts => pad.left + ((ts - minT) / (maxT - minT)) * plotW;
+      const getY = val => pad.top + plotH - (Math.max(0, Math.min(10, val)) / 10) * plotH;
+
+      // 1. Vertikale Markierungen für Laktose-Mahlzeiten/Getränke
+      list.forEach(item => {
+        if ((item.category === "food" || item.category === "drink") && (item.lactose === "yes" || item.lactose === "unsure")) {
+          const x = getX(item.timestamp);
+          ctx.save();
+          ctx.strokeStyle = item.lactose === "yes" ? "rgba(184, 50, 39, 0.45)" : "rgba(217, 130, 0, 0.45)";
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+
+          // Kleines Dreieck oben
+          ctx.fillStyle = item.lactose === "yes" ? "#b83227" : "#d98200";
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top + 8);
+          ctx.lineTo(x - 5, pad.top);
+          ctx.lineTo(x + 5, pad.top);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // 2. Schmerzlinie zeichnen
+      const pains = list.filter(e => e.category === "pain");
+      if (pains.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = "#c43c35";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        pains.forEach((p, idx) => {
+          const x = getX(p.timestamp);
+          const y = getY(p.painLevel);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        pains.forEach(p => {
+          const x = getX(p.timestamp);
+          const y = getY(p.painLevel);
+          ctx.fillStyle = "#c43c35";
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 3. Stuhlgang-Punkte (Bristol 1–7 auf Skala 0–10 abgebildet)
+      const stools = list.filter(e => e.category === "stool");
+      stools.forEach(s => {
+        const x = getX(s.timestamp);
+        const y = getY(s.bristolType);
+        ctx.save();
+        ctx.fillStyle = "#8c5828";
+        ctx.beginPath();
+        ctx.roundRect(x - 5, y - 5, 10, 10, 3);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#8c5828";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("T" + s.bristolType, x, y - 9);
+        ctx.restore();
+      });
+
+      // 4. X-Achsen-Beschriftung (Start, Mitte, Ende)
+      ctx.fillStyle = "#526474";
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textBaseline = "top";
+      const formatAxisTime = ts => {
+        const d = new Date(ts);
+        if (rangeFilter === "today") {
+          return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        }
+        return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " +
+               d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      };
+
+      ctx.textAlign = "left";
+      ctx.fillText(formatAxisTime(minT), pad.left, pad.top + plotH + 10);
+      ctx.textAlign = "right";
+      ctx.fillText(formatAxisTime(maxT), pad.left + plotW, pad.top + plotH + 10);
+    }
+
+    /* ==========================================================================
+       CHRONOLOGISCHER ZEITSTRAHL RENDERN
+       ========================================================================== */
+    function renderTimeline(rangeEntries = getFilteredByRange()) {
+      const container = document.getElementById("timelineContainer");
+      const filtered = catFilter === "all"
+        ? rangeEntries
+        : rangeEntries.filter(e => e.category === catFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p style="margin:0 0 6px 0; font-weight:600;">Keine Einträge für diese Auswahl gefunden.</p>
+            <p style="margin:0; font-size:0.88rem;">Nutzen Sie oben die Schnelleingabe, um Essen, Trinken, Schmerzen oder Stuhlgang zu erfassen.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Neueste Tage zuerst, innerhalb eines Tages chronologisch (morgens -> abends) für klares Musterlesen
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.date]) groups[item.date] = [];
+        groups[item.date].push(item);
+      });
+
+      const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      let html = "";
+
+      sortedDates.forEach(dateStr => {
+        const dayItems = groups[dateStr].sort((a, b) => a.timestamp - b.timestamp);
+        const dateObj = new Date(`${dateStr}T12:00:00`);
+        const formattedDate = dateObj.toLocaleDateString("de-DE", {
+          weekday: "long",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        });
+
+        html += `<div class="day-group">
+          <div class="day-heading">
+            <span>${formattedDate}</span>
+            <span style="font-weight:500; font-size:0.82rem;">${dayItems.length} Einträge</span>
+          </div>
+          <div class="timeline">`;
+
+        dayItems.forEach(item => {
+          html += renderTimelineItem(item);
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderLactoseBadge(lac) {
+      if (lac === "yes") return `<span class="badge badge-lac-yes">Enthält Laktose</span>`;
+      if (lac === "unsure") return `<span class="badge badge-lac-unsure">Laktose unsicher</span>`;
+      return `<span class="badge badge-lac-no">Laktosefrei</span>`;
+    }
+
+    function renderTimelineItem(item) {
+      let catBadge = "";
+      let extraBadges = "";
+      let mainTitle = "";
+      const hasLac = (item.category === "food" || item.category === "drink") && item.lactose === "yes";
+
+      if (item.category === "food") {
+        catBadge = `<span class="badge badge-food">Essen</span>`;
+        extraBadges = renderLactoseBadge(item.lactose);
+        mainTitle = escapeHTML(item.foodName);
+      } else if (item.category === "drink") {
+        catBadge = `<span class="badge badge-drink">Trinken • ${item.drinkAmount} ml</span>`;
+        extraBadges = renderLactoseBadge(item.lactose);
+        mainTitle = escapeHTML(item.drinkName);
+      } else if (item.category === "pain") {
+        catBadge = `<span class="badge badge-pain">Schmerz ${item.painLevel} / 10</span>`;
+        const syms = (item.painSymptoms || []).join(", ");
+        mainTitle = syms ? escapeHTML(syms) : `Schmerzstärke ${item.painLevel} von 10`;
+      } else if (item.category === "stool") {
+        const bInfo = BRISTOL_TYPES.find(b => b.type === item.bristolType);
+        catBadge = `<span class="badge badge-stool">Stuhlgang • Typ ${item.bristolType}</span>`;
+        mainTitle = bInfo ? escapeHTML(bInfo.title) : `Bristol Typ ${item.bristolType}`;
+        if (item.stoolFlags && item.stoolFlags.length > 0) {
+          extraBadges = `<span class="badge badge-lac-yes">${escapeHTML(item.stoolFlags.join(", "))}</span>`;
+        }
+      }
+
+      const noteHtml = item.note ? `<div class="tl-note">${escapeHTML(item.note)}</div>` : "";
+
+      return `
+        <div class="tl-item ${hasLac ? "has-lactose" : ""}" data-cat="${item.category}">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-main">
+            <div class="tl-top">
+              <span class="tl-time">${escapeHTML(item.time)} Uhr</span>
+              ${catBadge}
+              ${extraBadges}
+            </div>
+            <div class="tl-title">${mainTitle}</div>
+            ${noteHtml}
+          </div>
+          <div class="tl-actions">
+            <button type="button" class="icon-btn" onclick="editEntry('${item.id}')" title="Bearbeiten" aria-label="Eintrag bearbeiten">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button type="button" class="icon-btn btn-danger" onclick="askDeleteEntry('${item.id}')" title="Löschen" aria-label="Eintrag löschen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       CSV & JSON EXPORT / IMPORT
+       ========================================================================== */
+    function exportCSV() {
+      if (entries.length === 0) {
+        showToast("Keine Einträge zum Exportieren vorhanden.");
+        return;
+      }
+
+      const sorted = [...entries].sort((a, b) => a.timestamp - b.timestamp);
+      const headers = [
+        "Datum",
+        "Uhrzeit",
+        "Kategorie",
+        "Beschreibung",
+        "Menge_ml",
+        "Laktose",
+        "Schmerz_0_bis_10",
+        "Bristol_Typ_1_bis_7",
+        "Symptome_Auffaelligkeiten",
+        "Notiz"
+      ];
+
+      const catNames = { food: "Essen", drink: "Trinken", pain: "Schmerz", stool: "Stuhlgang" };
+      const lacNames = { yes: "Enthält Laktose", no: "Laktosefrei", unsure: "Unsicher" };
+
+      const rows = sorted.map(e => {
+        let desc = "";
+        let amount = "";
+        let lac = "";
+        let pain = "";
+        let bristol = "";
+        let flags = "";
+
+        if (e.category === "food") {
+          desc = e.foodName || "";
+          lac = lacNames[e.lactose] || "";
+        } else if (e.category === "drink") {
+          desc = e.drinkName || "";
+          amount = e.drinkAmount || "";
+          lac = lacNames[e.lactose] || "";
+        } else if (e.category === "pain") {
+          desc = "Schmerzeintrag";
+          pain = e.painLevel;
+          flags = (e.painSymptoms || []).join("; ");
+        } else if (e.category === "stool") {
+          const b = BRISTOL_TYPES.find(t => t.type === e.bristolType);
+          desc = b ? b.title : `Typ ${e.bristolType}`;
+          bristol = e.bristolType;
+          flags = (e.stoolFlags || []).join("; ");
+        }
+
+        return [
+          e.date,
+          e.time,
+          catNames[e.category] || e.category,
+          desc,
+          amount,
+          lac,
+          pain,
+          bristol,
+          flags,
+          e.note || ""
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+      downloadFile(csvContent, `Darmtagebuch_${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8;");
+      showToast("CSV-Datei wurde heruntergeladen.");
+    }
+
+    function exportJSON() {
+      if (entries.length === 0) {
+        showToast("Keine Einträge für ein Backup vorhanden.");
+        return;
+      }
+      const payload = {
+        app: "Darm- und Ernährungstagebuch",
+        exportedAt: new Date().toISOString(),
+        entries
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `Darmtagebuch_Backup_${new Date().toISOString().slice(0, 10)}.json`, "application/json");
+      showToast("JSON-Backup wurde gespeichert.");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.entries;
+          if (!Array.isArray(importedList)) {
+            throw new Error("Ungültiges Format");
+          }
+
+          const existingIds = new Set(entries.map(item => item.id));
+          let added = 0;
+          importedList.forEach(item => {
+            if (item && item.id && item.category && item.date && item.time && !existingIds.has(item.id)) {
+              if (!item.timestamp) {
+                item.timestamp = new Date(`${item.date}T${item.time}:00`).getTime();
+              }
+              entries.push(item);
+              added++;
+            }
+          });
+
+          saveToStorage();
+          renderAll();
+          showToast(`${added} neue Einträge erfolgreich importiert.`);
+        } catch (err) {
+          showToast("Fehler: Die Datei konnte nicht gelesen werden.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ==========================================================================
+       BEISPIELDATEN ZUM TESTEN
+       ========================================================================== */
+    function loadDemoData() {
+      openModal(
+        "Beispieldaten einfügen?",
+        "Es werden typische Beispiel-Einträge für heute und gestern hinzugefügt, um Dashboard und Grafik zu testen.",
+        () => {
+          const now = new Date();
+          const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const today = fmtDate(now);
+          const y = new Date(now);
+          y.setDate(y.getDate() - 1);
+          const yesterday = fmtDate(y);
+
+          const makeItem = (date, time, data) => ({
+            id: "demo_" + date + "_" + time + "_" + Math.random().toString(36).slice(2, 6),
+            date,
+            time,
+            timestamp: new Date(`${date}T${time}:00`).getTime(),
+            ...data
+          });
+
+          const demo = [
+            makeItem(yesterday, "07:45", { category: "food", foodName: "Cornflakes mit normaler Vollmilch", lactose: "yes", note: "Frühstück vor der Schule" }),
+            makeItem(yesterday, "08:00", { category: "drink", drinkName: "Wasser", drinkAmount: 200, lactose: "no", note: "" }),
+            makeItem(yesterday, "09:30", { category: "pain", painLevel: 6, painSymptoms: ["Bauchkrämpfe", "Blähungen / Luft"], note: "Ca. 1,5 Std. nach der Milch" }),
+            makeItem(yesterday, "10:15", { category: "stool", bristolType: 6, stoolFlags: ["Sehr dringend"], note: "" }),
+            makeItem(yesterday, "13:00", { category: "food", foodName: "Hähnchen mit Reis und Karotten", lactose: "no", note: "" }),
+            makeItem(yesterday, "15:30", { category: "pain", painLevel: 2, painSymptoms: ["Grummeln"], note: "Deutlich besser" }),
+            makeItem(today, "07:30", { category: "food", foodName: "Toast mit laktosefreier Butter & Marmelade", lactose: "no", note: "" }),
+            makeItem(today, "07:35", { category: "drink", drinkName: "Fencheltee", drinkAmount: 250, lactose: "no", note: "" }),
+            makeItem(today, "11:00", { category: "stool", bristolType: 4, stoolFlags: [], note: "Normal" }),
+            makeItem(today, "12:15", { category: "pain", painLevel: 1, painSymptoms: [], note: "Fast beschwerdefrei" })
+          ];
+
+          entries = [...entries, ...demo];
+          saveToStorage();
+          renderAll();
+          showToast("Beispieldaten wurden hinzugefügt.");
+        }
+      );
+    }
+
+    /* ==========================================================================
+       MODAL & TOAST HELPER
+       ========================================================================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = message;
+      modalCallback = onConfirm;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+      modalCallback = null;
+    }
+
+    document.getElementById("modalConfirmBtn").addEventListener("click", () => {
+      if (typeof modalCallback === "function") modalCallback();
+      closeModal();
+    });
+  </script>
+</body>
+</html>
+```
