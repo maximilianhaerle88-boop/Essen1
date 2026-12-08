@@ -1036,14 +1036,48 @@
             Essen, Trinken, Schmerzen und Stuhlgang direkt im Vergleich pro Tagesabschnitt
           </p>
         </div>
-        <div class="filter-pills" id="catFilterGroup">
-          <button type="button" class="btn-sm active" data-catfilter="all" onclick="setCatFilter('all')">Alles zeigen</button>
-          <button type="button" class="btn-sm" data-catfilter="food" onclick="setCatFilter('food')">Nur Essen</button>
-          <button type="button" class="btn-sm" data-catfilter="drink" onclick="setCatFilter('drink')">Nur Trinken</button>
-          <button type="button" class="btn-sm" data-catfilter="pain" onclick="setCatFilter('pain')">Nur Schmerz</button>
-          <button type="button" class="btn-sm" data-catfilter="stool" onclick="setCatFilter('stool')">Nur Stuhlgang</button>
+        <div class="filter-bar">
+          <div class="filter-pills" id="rangeFilterGroup" aria-label="Zeitraum wählen">
+            <button type="button" class="btn-sm" data-range="today" onclick="setRangeFilter('today')">Heute</button>
+            <button type="button" class="btn-sm" data-range="7d" onclick="setRangeFilter('7d')">7 Tage</button>
+            <button type="button" class="btn-sm" data-range="14d" onclick="setRangeFilter('14d')">14 Tage</button>
+            <button type="button" class="btn-sm active" data-range="all" onclick="setRangeFilter('all')">Alle</button>
+          </div>
+          <div class="filter-pills" id="catFilterGroup" aria-label="Kategorie filtern">
+            <button type="button" class="btn-sm active" data-catfilter="all" onclick="setCatFilter('all')">Alles zeigen</button>
+            <button type="button" class="btn-sm" data-catfilter="food" onclick="setCatFilter('food')">Nur Essen</button>
+            <button type="button" class="btn-sm" data-catfilter="drink" onclick="setCatFilter('drink')">Nur Trinken</button>
+            <button type="button" class="btn-sm" data-catfilter="pain" onclick="setCatFilter('pain')">Nur Schmerz</button>
+            <button type="button" class="btn-sm" data-catfilter="stool" onclick="setCatFilter('stool')">Nur Stuhlgang</button>
+            <button type="button" class="btn-sm" data-catfilter="lactose" onclick="setCatFilter('lactose')">Nur Laktose</button>
+          </div>
         </div>
       </div>
+
+      <!-- Kompakte Kennzahlen-Leiste -->
+      <div class="kpi-grid" style="margin-bottom:16px;" id="kpiGrid">
+        <div class="kpi-card">
+          <span class="kpi-label">Einträge im Zeitraum</span>
+          <span class="kpi-value" id="kpiTotal">0</span>
+          <span class="kpi-sub" id="kpiDays">0 erfasste Tage</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Laktose-Kontakte</span>
+          <span class="kpi-value" id="kpiLactose" style="color:var(--lac-yes);">0</span>
+          <span class="kpi-sub" id="kpiLactoseUnsure">0 unsicher</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Max. Schmerz / Schnitt</span>
+          <span class="kpi-value" id="kpiPain" style="color:var(--col-pain);">–</span>
+          <span class="kpi-sub" id="kpiPainCount">0 Schmerzeinträge</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Stuhlgang &amp; Trinkmenge</span>
+          <span class="kpi-value" id="kpiStool" style="color:var(--col-stool);">0x</span>
+          <span class="kpi-sub" id="kpiDrink">0 ml getrunken</span>
+        </div>
+      </div>
+
       <div id="timelineContainer"></div>
     </section>
 
@@ -1160,7 +1194,7 @@
     let mealSlotManuallyChosen = false;
     let selectedPain = 2;
     let selectedBristol = 4;
-    let rangeFilter = "today";
+    let rangeFilter = "all";
     let catFilter = "all";
     let modalCallback = null;
 
@@ -1182,8 +1216,29 @@
     function loadFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        entries = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(entries)) entries = [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) {
+          entries = [];
+          return;
+        }
+        // Defensive Migration älterer Einträge ohne timestamp oder mealSlot
+        entries = parsed
+          .filter(item => item && typeof item === "object" && item.category && item.date)
+          .map(item => {
+            const safeTime = item.time && item.time.includes(":") ? item.time : "12:00";
+            const safeTs = typeof item.timestamp === "number" && !Number.isNaN(item.timestamp)
+              ? item.timestamp
+              : new Date(`${item.date}T${safeTime}:00`).getTime() || Date.now();
+            const safeSlot = item.mealSlot && MEAL_SLOTS[item.mealSlot]
+              ? item.mealSlot
+              : inferMealSlotFromTime(safeTime);
+            return {
+              ...item,
+              time: safeTime,
+              timestamp: safeTs,
+              mealSlot: safeSlot
+            };
+          });
       } catch (err) {
         console.error("Fehler beim Laden aus localStorage:", err);
         entries = [];
@@ -1195,6 +1250,208 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
       } catch (err) {
         showToast("Speicherfehler im Browser. Bitte JSON-Backup sichern.");
+      }
+    }
+
+    /* ==========================================================================
+       FILTERLOGIK, DASHBOARD-KENNZAHLEN & GESAMT-RENDERING
+       ========================================================================== */
+    function setRangeFilter(range) {
+      rangeFilter = range;
+      document.querySelectorAll("#rangeFilterGroup button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.range === range);
+      });
+      renderAll();
+    }
+
+    function setCatFilter(cat) {
+      catFilter = cat;
+      document.querySelectorAll("#catFilterGroup button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.catfilter === cat);
+      });
+      renderTimeline();
+    }
+
+    function getFilteredByRange() {
+      if (rangeFilter === "all") return [...entries];
+
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      if (rangeFilter === "today") {
+        return entries.filter(e => e.date === todayStr);
+      }
+
+      const days = rangeFilter === "7d" ? 7 : 14;
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)).getTime();
+      return entries.filter(e => {
+        const ts = e.timestamp || new Date(`${e.date}T00:00:00`).getTime();
+        return ts >= cutoff;
+      });
+    }
+
+    function renderAll() {
+      try {
+        const rangeEntries = getFilteredByRange();
+        updateKPIs(rangeEntries);
+        updatePrintHeader(rangeEntries);
+        renderTimeline(rangeEntries);
+        drawTrendChart(rangeEntries);
+      } catch (err) {
+        console.error("Render-Fehler:", err);
+        showToast("Anzeigefehler behoben – bitte Seite ggf. neu laden.");
+      }
+    }
+
+    function updateKPIs(rangeEntries) {
+      const uniqueDays = new Set(rangeEntries.map(e => e.date)).size;
+      const lacYes = rangeEntries.filter(e => (e.category === "food" || e.category === "drink") && e.lactose === "yes").length;
+      const lacUnsure = rangeEntries.filter(e => (e.category === "food" || e.category === "drink") && e.lactose === "unsure").length;
+
+      const pains = rangeEntries.filter(e => e.category === "pain" && typeof e.painLevel === "number");
+      const maxPain = pains.length ? Math.max(...pains.map(p => p.painLevel)) : null;
+      const avgPain = pains.length ? (pains.reduce((s, p) => s + p.painLevel, 0) / pains.length).toFixed(1) : null;
+
+      const stools = rangeEntries.filter(e => e.category === "stool");
+      const drinkMl = rangeEntries
+        .filter(e => e.category === "drink")
+        .reduce((sum, d) => sum + (Number(d.drinkAmount) || 0), 0);
+
+      document.getElementById("kpiTotal").textContent = String(rangeEntries.length);
+      document.getElementById("kpiDays").textContent = `${uniqueDays} ${uniqueDays === 1 ? "erfasster Tag" : "erfasste Tage"}`;
+      document.getElementById("kpiLactose").textContent = `${lacYes}x`;
+      document.getElementById("kpiLactoseUnsure").textContent = `${lacUnsure}x unsicher`;
+      document.getElementById("kpiPain").textContent = maxPain !== null ? `${maxPain}/10 (Ø ${avgPain})` : "Keine";
+      document.getElementById("kpiPainCount").textContent = `${pains.length} Schmerzeinträge`;
+      document.getElementById("kpiStool").textContent = `${stools.length}x`;
+      document.getElementById("kpiDrink").textContent = `${drinkMl} ml getrunken`;
+    }
+
+    function updatePrintHeader(rangeEntries) {
+      const metaEl = document.getElementById("printMeta");
+      if (!metaEl) return;
+      const nowStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+      metaEl.textContent = `Erstellt am ${nowStr} • Anzahl Einträge: ${rangeEntries.length}`;
+    }
+
+    function drawTrendChart(rangeEntries = getFilteredByRange()) {
+      const canvas = document.getElementById("trendCanvas");
+      const container = document.getElementById("chartContainer");
+      if (!canvas || !container) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(280, Math.floor(rect.width));
+      const height = Math.max(200, Math.floor(rect.height));
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 20, right: 20, bottom: 34, left: 36 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      // Hintergrund & Y-Gitter (0 bis 10)
+      ctx.strokeStyle = "#e3ebf0";
+      ctx.lineWidth = 1;
+      ctx.font = "11px sans-serif";
+      ctx.fillStyle = "#526474";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let v = 0; v <= 10; v += 2) {
+        const y = pad.top + plotH - (v / 10) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.fillText(String(v), pad.left - 8, y);
+      }
+
+      const sorted = [...rangeEntries].sort((a, b) => a.timestamp - b.timestamp);
+      if (sorted.length === 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#526474";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Noch keine Daten für die Verlaufskurve vorhanden", pad.left + plotW / 2, pad.top + plotH / 2);
+        return;
+      }
+
+      const minTs = sorted[0].timestamp;
+      const maxTs = sorted[sorted.length - 1].timestamp;
+      const span = Math.max(1, maxTs - minTs);
+      const getX = ts => sorted.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + ((ts - minTs) / span) * plotW;
+
+      // 1. Laktose-Markierungen als vertikale Linien
+      sorted.forEach(item => {
+        if ((item.category === "food" || item.category === "drink") && (item.lactose === "yes" || item.lactose === "unsure")) {
+          const x = getX(item.timestamp);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = item.lactose === "yes" ? "rgba(184, 50, 39, 0.55)" : "rgba(217, 130, 0, 0.55)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // 2. Schmerzkurve (0-10)
+      const painPts = sorted.filter(e => e.category === "pain" && typeof e.painLevel === "number");
+      if (painPts.length > 0) {
+        ctx.strokeStyle = "#c43c35";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        painPts.forEach((p, idx) => {
+          const x = getX(p.timestamp);
+          const y = pad.top + plotH - (p.painLevel / 10) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        painPts.forEach(p => {
+          const x = getX(p.timestamp);
+          const y = pad.top + plotH - (p.painLevel / 10) * plotH;
+          ctx.fillStyle = "#c43c35";
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 3. Stuhlgang-Punkte (Bristol 1-7 auf Y-Achse)
+      const stoolPts = sorted.filter(e => e.category === "stool" && typeof e.bristolType === "number");
+      stoolPts.forEach(s => {
+        const x = getX(s.timestamp);
+        const y = pad.top + plotH - (s.bristolType / 10) * plotH;
+        ctx.fillStyle = "#8c5828";
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // X-Achsen-Beschriftung (Start- und Endzeitpunkt)
+      ctx.fillStyle = "#526474";
+      ctx.font = "11px sans-serif";
+      ctx.textBaseline = "top";
+      const fmtLabel = item => `${item.date.slice(8, 10)}.${item.date.slice(5, 7)}. ${item.time}`;
+      ctx.textAlign = "left";
+      ctx.fillText(fmtLabel(sorted[0]), pad.left, pad.top + plotH + 10);
+      if (sorted.length > 1) {
+        ctx.textAlign = "right";
+        ctx.fillText(fmtLabel(sorted[sorted.length - 1]), pad.left + plotW, pad.top + plotH + 10);
       }
     }
 
@@ -1485,7 +1742,9 @@
       const container = document.getElementById("timelineContainer");
       const filtered = catFilter === "all"
         ? rangeEntries
-        : rangeEntries.filter(e => e.category === catFilter);
+        : catFilter === "lactose"
+          ? rangeEntries.filter(e => (e.category === "food" || e.category === "drink") && (e.lactose === "yes" || e.lactose === "unsure"))
+          : rangeEntries.filter(e => e.category === catFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `
