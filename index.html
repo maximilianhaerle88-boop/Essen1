@@ -523,97 +523,143 @@
     }
 
     /* ==========================================================================
-       CHRONOLOGISCHER ZEITSTRAHL
+       TAGESZEIT-MATRIX (FRÜH / MITTAGS / ABENDS / ZWISCHENDURCH)
        ========================================================================== */
-    .day-group {
-      margin-bottom: 20px;
+    .day-overview-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      margin-bottom: 18px;
+      overflow: hidden;
     }
 
-    .day-group:last-child {
+    .day-overview-card:last-child {
       margin-bottom: 0;
     }
 
-    .day-heading {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--primary);
+    .day-overview-header {
       background: var(--bg-subtle);
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 10px;
+      padding: 10px 14px;
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .timeline {
-      position: relative;
-      padding-left: 24px;
+    .day-overview-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+
+    .day-overview-badges {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
     }
 
-    .timeline::before {
-      content: "";
-      position: absolute;
-      left: 8px;
-      top: 6px;
-      bottom: 6px;
-      width: 2px;
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
       background: var(--border);
     }
 
-    .tl-item {
-      position: relative;
+    @media (max-width: 780px) {
+      .slot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot-col {
       background: #fff;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--bg-subtle);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .slot-col-summary {
+      display: flex;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .slot-empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-style: italic;
+      padding: 8px 0;
+    }
+
+    .slot-extra-row {
+      background: #fafcfd;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mini-entry {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 13px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
+      font-size: 0.9rem;
     }
 
-    .tl-dot {
-      position: absolute;
-      left: -21px;
-      top: 15px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 0 0 1.5px var(--border);
+    .mini-entry.has-lactose {
+      border-left: 3.5px solid var(--lac-yes);
     }
 
-    .tl-item[data-cat="food"] .tl-dot { background: var(--col-food); }
-    .tl-item[data-cat="drink"] .tl-dot { background: var(--col-drink); }
-    .tl-item[data-cat="pain"] .tl-dot { background: var(--col-pain); }
-    .tl-item[data-cat="stool"] .tl-dot { background: var(--col-stool); }
-
-    .tl-item.has-lactose {
-      border-left: 4px solid var(--lac-yes);
-    }
-
-    .tl-main {
+    .mini-entry-main {
       flex: 1;
       min-width: 0;
     }
 
-    .tl-top {
+    .mini-entry-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 4px;
+      gap: 5px;
+      margin-bottom: 3px;
     }
 
-    .tl-time {
-      font-weight: 700;
-      font-size: 0.9rem;
+    .mini-entry-title {
+      font-weight: 600;
       color: var(--text-main);
-      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .mini-entry-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mini-entry-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .badge {
@@ -622,7 +668,7 @@
       gap: 4px;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
     }
 
@@ -630,34 +676,17 @@
     .badge-drink { background: var(--col-drink-bg); color: var(--col-drink); }
     .badge-pain { background: var(--col-pain-bg); color: var(--col-pain); }
     .badge-stool { background: var(--col-stool-bg); color: var(--col-stool); }
+    .badge-qty { background: var(--bg-subtle); color: var(--text-main); }
 
     .badge-lac-yes { background: var(--lac-yes-bg); color: var(--lac-yes); }
     .badge-lac-unsure { background: var(--lac-unsure-bg); color: var(--lac-unsure); }
     .badge-lac-no { background: var(--lac-no-bg); color: var(--lac-no); }
 
-    .tl-title {
-      font-weight: 600;
-      font-size: 0.98rem;
-      word-wrap: break-word;
-    }
-
-    .tl-note {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .tl-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
     .icon-btn {
-      min-height: 36px;
-      min-width: 36px;
-      padding: 6px;
-      border-radius: 8px;
+      min-height: 32px;
+      min-width: 32px;
+      padding: 4px;
+      border-radius: 7px;
     }
 
     /* ==========================================================================
@@ -757,19 +786,22 @@
         padding: 0;
         gap: 12px;
       }
-      .card, .kpi-card {
+      .card, .kpi-card, .day-overview-card {
         box-shadow: none;
         border: 1px solid #bbb;
         break-inside: avoid;
+      }
+      .slot-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      .mini-entry-actions {
+        display: none !important;
       }
       .print-header {
         display: block !important;
         border-bottom: 2px solid #182631;
         padding-bottom: 8px;
         margin-bottom: 10px;
-      }
-      .day-group {
-        break-inside: avoid;
       }
     }
 
@@ -849,6 +881,17 @@
         <input type="hidden" id="editId" value="" />
 
         <div class="form-grid">
+          <!-- Tageszeit-Auswahl (für alle Kategorien) -->
+          <div class="form-group full">
+            <label>Tageszeit</label>
+            <div class="pill-group" id="mealSlotGroup">
+              <button type="button" class="pill-btn" data-val="morning" onclick="setMealSlot('morning', true)">Früh</button>
+              <button type="button" class="pill-btn" data-val="noon" onclick="setMealSlot('noon', true)">Mittags</button>
+              <button type="button" class="pill-btn" data-val="evening" onclick="setMealSlot('evening', true)">Abends</button>
+              <button type="button" class="pill-btn" data-val="snack" onclick="setMealSlot('snack', true)">Zwischendurch / Nacht</button>
+            </div>
+          </div>
+
           <!-- Datum & Uhrzeit -->
           <div class="form-group">
             <label for="entryDate">Datum</label>
@@ -856,14 +899,31 @@
           </div>
           <div class="form-group">
             <label for="entryTime">Uhrzeit</label>
-            <input type="time" id="entryTime" required />
+            <input type="time" id="entryTime" required onchange="autoDetectMealSlotFromTime()" />
           </div>
 
           <!-- FELDER FÜR ESSEN -->
           <div id="fields-food" class="form-group full" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="foodName">Was wurde gegessen? (Lebensmittel / Mahlzeit)</label>
+                <input type="text" id="foodName" placeholder="z. B. Toast mit Käse, Apfel, Nudeln..." />
+              </div>
+              <div class="form-group">
+                <label for="foodAmount">Menge / Anzahl</label>
+                <input type="text" id="foodAmount" value="1x" placeholder="z. B. 2x, 2 Scheiben, 1 Teller, 150g..." />
+              </div>
+            </div>
             <div class="form-group">
-              <label for="foodName">Was wurde gegessen? (Mahlzeit / Lebensmittel)</label>
-              <input type="text" id="foodName" placeholder="z. B. Haferflocken mit Milch, Toast mit Käse, Nudeln..." />
+              <label>Schnellwahl Menge</label>
+              <div class="pill-group">
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('foodAmount').value='1x'">1x</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('foodAmount').value='2x'">2x</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('foodAmount').value='3x'">3x</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('foodAmount').value='1/2 Portion'">1/2 Portion</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('foodAmount').value='1 Teller'">1 Teller</button>
+                <button type="button" class="pill-btn btn-sm" onclick="document.getElementById('foodAmount').value='1 Schüssel'">1 Schüssel</button>
+              </div>
             </div>
             <div class="form-group">
               <label>Laktose-Kennzeichnung</label>
@@ -966,50 +1026,34 @@
     </section>
 
     <!-- ======================================================================
-         2. DASHBOARD: FILTER & KENNZAHLEN
+         3. TAGESÜBERSICHT NACH FRÜH / MITTAGS / ABENDS
          ====================================================================== -->
-    <section class="card" aria-label="Zeitraumfilter">
-      <div class="filter-bar">
-        <div class="filter-pills" id="rangeFilterGroup">
-          <button type="button" class="btn-sm active" data-range="today" onclick="setRangeFilter('today')">Heute</button>
-          <button type="button" class="btn-sm" data-range="7d" onclick="setRangeFilter('7d')">Letzte 7 Tage</button>
-          <button type="button" class="btn-sm" data-range="30d" onclick="setRangeFilter('30d')">Letzte 30 Tage</button>
-          <button type="button" class="btn-sm" data-range="all" onclick="setRangeFilter('all')">Alle</button>
+    <section class="card" aria-labelledby="timelineHeading">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="timelineHeading">Übersicht nach Tageszeiten (Früh • Mittags • Abends)</h2>
+          <p style="margin:3px 0 0 0; font-size:0.84rem; color:var(--text-muted);">
+            Essen, Trinken, Schmerzen und Stuhlgang direkt im Vergleich pro Tagesabschnitt
+          </p>
         </div>
-        <div id="rangeSummaryText" style="font-size:0.88rem; color:var(--text-muted); font-weight:600;"></div>
+        <div class="filter-pills" id="catFilterGroup">
+          <button type="button" class="btn-sm active" data-catfilter="all" onclick="setCatFilter('all')">Alles zeigen</button>
+          <button type="button" class="btn-sm" data-catfilter="food" onclick="setCatFilter('food')">Nur Essen</button>
+          <button type="button" class="btn-sm" data-catfilter="drink" onclick="setCatFilter('drink')">Nur Trinken</button>
+          <button type="button" class="btn-sm" data-catfilter="pain" onclick="setCatFilter('pain')">Nur Schmerz</button>
+          <button type="button" class="btn-sm" data-catfilter="stool" onclick="setCatFilter('stool')">Nur Stuhlgang</button>
+        </div>
       </div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Kennzahlen">
-      <div class="kpi-card">
-        <span class="kpi-label">Ø Schmerzlevel</span>
-        <span class="kpi-value" id="kpiPain" style="color:var(--col-pain);">–</span>
-        <span class="kpi-sub" id="kpiPainSub">Keine Schmerzwerte</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Stuhlgänge</span>
-        <span class="kpi-value" id="kpiStool" style="color:var(--col-stool);">0</span>
-        <span class="kpi-sub" id="kpiStoolSub">Im gewählten Zeitraum</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Laktose-Kontakte</span>
-        <span class="kpi-value" id="kpiLactose" style="color:var(--lac-yes);">0</span>
-        <span class="kpi-sub" id="kpiLactoseSub">Davon 0 unsicher</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Trinkmenge gesamt</span>
-        <span class="kpi-value" id="kpiDrink" style="color:var(--col-drink);">0 ml</span>
-        <span class="kpi-sub" id="kpiDrinkSub">0 Getränke erfasst</span>
-      </div>
+      <div id="timelineContainer"></div>
     </section>
 
     <!-- ======================================================================
-         3. VERLAUFSGRAFIK (MUSTERERKENNUNG)
+         4. VERLAUFSGRAFIK (MUSTERERKENNUNG)
          ====================================================================== -->
     <section class="card" aria-labelledby="chartHeading">
       <div class="card-header">
-        <h2 class="card-title" id="chartHeading">Verlauf &amp; Laktose-Zusammenhang</h2>
-        <span style="font-size:0.82rem; color:var(--text-muted);">Zeitlicher Vergleich von Schmerz, Stuhlgang &amp; Laktose</span>
+        <h2 class="card-title" id="chartHeading">Verlaufskurve &amp; Laktose-Zusammenhang</h2>
+        <span style="font-size:0.82rem; color:var(--text-muted);">Zeitlicher Verlauf von Schmerz, Stuhlgang &amp; Laktose</span>
       </div>
       <div class="chart-wrapper">
         <div class="chart-container" id="chartContainer">
@@ -1022,23 +1066,6 @@
           <span class="legend-item"><span class="legend-dot" style="background:#d98200; border-radius:2px;"></span> Laktose unsicher</span>
         </div>
       </div>
-    </section>
-
-    <!-- ======================================================================
-         4. CHRONOLOGISCHER ZEITSTRAHL
-         ====================================================================== -->
-    <section class="card" aria-labelledby="timelineHeading">
-      <div class="card-header">
-        <h2 class="card-title" id="timelineHeading">Chronologischer Tagesverlauf</h2>
-        <div class="filter-pills" id="catFilterGroup">
-          <button type="button" class="btn-sm active" data-catfilter="all" onclick="setCatFilter('all')">Alle</button>
-          <button type="button" class="btn-sm" data-catfilter="food" onclick="setCatFilter('food')">Essen</button>
-          <button type="button" class="btn-sm" data-catfilter="drink" onclick="setCatFilter('drink')">Trinken</button>
-          <button type="button" class="btn-sm" data-catfilter="pain" onclick="setCatFilter('pain')">Schmerz</button>
-          <button type="button" class="btn-sm" data-catfilter="stool" onclick="setCatFilter('stool')">Stuhlgang</button>
-        </div>
-      </div>
-      <div id="timelineContainer"></div>
     </section>
 
     <!-- ======================================================================
@@ -1117,11 +1144,20 @@
       { type: 7, title: "Typ 7 – Komplett flüssig", desc: "Wässrig, keine festen Bestandteile (Durchfall)" }
     ];
 
+    const MEAL_SLOTS = {
+      morning: { label: "Früh", hint: "Morgens" },
+      noon: { label: "Mittags", hint: "Mittag" },
+      evening: { label: "Abends", hint: "Abend" },
+      snack: { label: "Zwischendurch / Nacht", hint: "Zwischenmahlzeit" }
+    };
+
     /* ==========================================================================
        APP-ZUSTAND
        ========================================================================== */
     let entries = [];
     let currentCategory = "food";
+    let selectedMealSlot = "morning";
+    let mealSlotManuallyChosen = false;
     let selectedPain = 2;
     let selectedBristol = 4;
     let rangeFilter = "today";
@@ -1171,6 +1207,31 @@
       const min = String(now.getMinutes()).padStart(2, "0");
       document.getElementById("entryDate").value = `${yyyy}-${mm}-${dd}`;
       document.getElementById("entryTime").value = `${hh}:${min}`;
+      mealSlotManuallyChosen = false;
+      autoDetectMealSlotFromTime();
+    }
+
+    function inferMealSlotFromTime(timeStr) {
+      if (!timeStr || !timeStr.includes(":")) return "morning";
+      const hour = parseInt(timeStr.split(":")[0], 10);
+      if (hour >= 5 && hour < 11) return "morning";
+      if (hour >= 11 && hour < 15) return "noon";
+      if (hour >= 17 && hour < 22) return "evening";
+      return "snack";
+    }
+
+    function autoDetectMealSlotFromTime() {
+      if (mealSlotManuallyChosen) return;
+      const timeVal = document.getElementById("entryTime").value;
+      setMealSlot(inferMealSlotFromTime(timeVal), false);
+    }
+
+    function setMealSlot(slot, isManual = true) {
+      selectedMealSlot = slot;
+      if (isManual) mealSlotManuallyChosen = true;
+      document.querySelectorAll("#mealSlotGroup .pill-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.val === slot);
+      });
     }
 
     /* ==========================================================================
@@ -1295,6 +1356,7 @@
       const entry = {
         id: editId || ("id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
         category: currentCategory,
+        mealSlot: selectedMealSlot,
         date,
         time,
         timestamp,
@@ -1303,12 +1365,14 @@
 
       if (currentCategory === "food") {
         const foodName = document.getElementById("foodName").value.trim();
+        const foodAmount = document.getElementById("foodAmount").value.trim() || "1x";
         if (!foodName) {
           showToast("Bitte eingeben, was gegessen wurde.");
           document.getElementById("foodName").focus();
           return;
         }
         entry.foodName = foodName;
+        entry.foodAmount = foodAmount;
         entry.lactose = getSelectedPill("foodLactoseGroup");
       } else if (currentCategory === "drink") {
         const drinkName = document.getElementById("drinkName").value.trim();
@@ -1350,6 +1414,7 @@
       document.getElementById("cancelEditBtn").style.display = "none";
 
       document.getElementById("foodName").value = "";
+      document.getElementById("foodAmount").value = "1x";
       setPill("foodLactoseGroup", "no");
 
       document.getElementById("drinkName").value = "";
@@ -1363,7 +1428,12 @@
       setMultiPills("stoolFlagsGroup", []);
 
       document.getElementById("entryNote").value = "";
-      if (resetTime) setNowDateTime();
+      if (resetTime) {
+        setNowDateTime();
+      } else {
+        mealSlotManuallyChosen = false;
+        autoDetectMealSlotFromTime();
+      }
     }
 
     function editEntry(id) {
@@ -1374,10 +1444,12 @@
       document.getElementById("editId").value = item.id;
       document.getElementById("entryDate").value = item.date;
       document.getElementById("entryTime").value = item.time;
+      setMealSlot(item.mealSlot || inferMealSlotFromTime(item.time), true);
       document.getElementById("entryNote").value = item.note || "";
 
       if (item.category === "food") {
         document.getElementById("foodName").value = item.foodName || "";
+        document.getElementById("foodAmount").value = item.foodAmount || "1x";
         setPill("foodLactoseGroup", item.lactose || "no");
       } else if (item.category === "drink") {
         document.getElementById("drinkName").value = item.drinkName || "";
@@ -1407,261 +1479,7 @@
     }
 
     /* ==========================================================================
-       FILTERUNG & AUSWERTUNG
-       ========================================================================== */
-    function setRangeFilter(range) {
-      rangeFilter = range;
-      document.querySelectorAll("#rangeFilterGroup button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.range === range);
-      });
-      renderAll();
-    }
-
-    function setCatFilter(cat) {
-      catFilter = cat;
-      document.querySelectorAll("#catFilterGroup button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.catfilter === cat);
-      });
-      renderTimeline();
-    }
-
-    function getFilteredByRange() {
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
-      let minTs = 0;
-      if (rangeFilter === "today") {
-        minTs = new Date(`${todayStr}T00:00:00`).getTime();
-      } else if (rangeFilter === "7d") {
-        const d = new Date(now);
-        d.setDate(d.getDate() - 6);
-        d.setHours(0, 0, 0, 0);
-        minTs = d.getTime();
-      } else if (rangeFilter === "30d") {
-        const d = new Date(now);
-        d.setDate(d.getDate() - 29);
-        d.setHours(0, 0, 0, 0);
-        minTs = d.getTime();
-      }
-
-      return entries
-        .filter(e => e.timestamp >= minTs)
-        .sort((a, b) => a.timestamp - b.timestamp);
-    }
-
-    function renderAll() {
-      const rangeEntries = getFilteredByRange();
-      updateRangeSummary(rangeEntries);
-      updateKPIs(rangeEntries);
-      drawTrendChart(rangeEntries);
-      renderTimeline(rangeEntries);
-    }
-
-    function updateRangeSummary(list) {
-      const labels = {
-        today: "Heute",
-        "7d": "Letzte 7 Tage",
-        "30d": "Letzte 30 Tage",
-        all: "Gesamter Zeitraum"
-      };
-      const text = `${labels[rangeFilter]} • ${list.length} ${list.length === 1 ? "Eintrag" : "Einträge"}`;
-      document.getElementById("rangeSummaryText").textContent = text;
-      document.getElementById("printMeta").textContent = `Ausdruck vom ${new Date().toLocaleDateString("de-DE")} | Filter: ${text}`;
-    }
-
-    function updateKPIs(list) {
-      // Schmerz
-      const pains = list.filter(e => e.category === "pain");
-      if (pains.length > 0) {
-        const avg = pains.reduce((sum, e) => sum + e.painLevel, 0) / pains.length;
-        const max = Math.max(...pains.map(e => e.painLevel));
-        document.getElementById("kpiPain").textContent = avg.toFixed(1).replace(".", ",") + " / 10";
-        document.getElementById("kpiPainSub").textContent = `${pains.length}x erfasst (Max: ${max})`;
-      } else {
-        document.getElementById("kpiPain").textContent = "–";
-        document.getElementById("kpiPainSub").textContent = "Keine Schmerzwerte";
-      }
-
-      // Stuhlgang
-      const stools = list.filter(e => e.category === "stool");
-      document.getElementById("kpiStool").textContent = stools.length;
-      if (stools.length > 0) {
-        const loose = stools.filter(s => s.bristolType >= 6).length;
-        document.getElementById("kpiStoolSub").textContent = loose > 0 ? `Davon ${loose}x breiig/flüssig` : "Kein Durchfall (Typ 6–7)";
-      } else {
-        document.getElementById("kpiStoolSub").textContent = "Keine Einträge";
-      }
-
-      // Laktose
-      const lacYes = list.filter(e => (e.category === "food" || e.category === "drink") && e.lactose === "yes").length;
-      const lacUnsure = list.filter(e => (e.category === "food" || e.category === "drink") && e.lactose === "unsure").length;
-      document.getElementById("kpiLactose").textContent = lacYes;
-      document.getElementById("kpiLactoseSub").textContent = `Zusätzlich ${lacUnsure}x unsicher`;
-
-      // Trinkmenge
-      const drinks = list.filter(e => e.category === "drink");
-      const totalMl = drinks.reduce((sum, d) => sum + (Number(d.drinkAmount) || 0), 0);
-      document.getElementById("kpiDrink").textContent = totalMl >= 1000
-        ? (totalMl / 1000).toFixed(2).replace(".", ",") + " L"
-        : totalMl + " ml";
-      document.getElementById("kpiDrinkSub").textContent = `${drinks.length} ${drinks.length === 1 ? "Getränk" : "Getränke"} erfasst`;
-    }
-
-    /* ==========================================================================
-       HTML5 CANVAS VERLAUFSGRAFIK (OHNE EXTERNE BIBLIOTHEKEN)
-       ========================================================================== */
-    function drawTrendChart(list = getFilteredByRange()) {
-      const container = document.getElementById("chartContainer");
-      const canvas = document.getElementById("trendCanvas");
-      if (!container || !canvas) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const rect = container.getBoundingClientRect();
-      const width = Math.max(280, rect.width);
-      const height = Math.max(220, rect.height);
-
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, width, height);
-
-      const pad = { top: 22, right: 18, bottom: 34, left: 34 };
-      const plotW = width - pad.left - pad.right;
-      const plotH = height - pad.top - pad.bottom;
-
-      // Hintergrundraster (0 bis 10)
-      ctx.strokeStyle = "#e3ebf0";
-      ctx.lineWidth = 1;
-      ctx.fillStyle = "#526474";
-      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-
-      for (let v = 0; v <= 10; v += 2) {
-        const y = pad.top + plotH - (v / 10) * plotH;
-        ctx.beginPath();
-        ctx.moveTo(pad.left, y);
-        ctx.lineTo(pad.left + plotW, y);
-        ctx.stroke();
-        ctx.fillText(String(v), pad.left - 7, y);
-      }
-
-      if (list.length === 0) {
-        ctx.fillStyle = "#526474";
-        ctx.textAlign = "center";
-        ctx.font = "14px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText("Noch keine Einträge im gewählten Zeitraum vorhanden.", width / 2, height / 2);
-        return;
-      }
-
-      // Zeitachse bestimmen
-      let minT = list[0].timestamp;
-      let maxT = list[list.length - 1].timestamp;
-      if (minT === maxT) {
-        minT -= 3600 * 1000 * 2;
-        maxT += 3600 * 1000 * 2;
-      }
-      const getX = ts => pad.left + ((ts - minT) / (maxT - minT)) * plotW;
-      const getY = val => pad.top + plotH - (Math.max(0, Math.min(10, val)) / 10) * plotH;
-
-      // 1. Vertikale Markierungen für Laktose-Mahlzeiten/Getränke
-      list.forEach(item => {
-        if ((item.category === "food" || item.category === "drink") && (item.lactose === "yes" || item.lactose === "unsure")) {
-          const x = getX(item.timestamp);
-          ctx.save();
-          ctx.strokeStyle = item.lactose === "yes" ? "rgba(184, 50, 39, 0.45)" : "rgba(217, 130, 0, 0.45)";
-          ctx.setLineDash([4, 4]);
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(x, pad.top);
-          ctx.lineTo(x, pad.top + plotH);
-          ctx.stroke();
-
-          // Kleines Dreieck oben
-          ctx.fillStyle = item.lactose === "yes" ? "#b83227" : "#d98200";
-          ctx.beginPath();
-          ctx.moveTo(x, pad.top + 8);
-          ctx.lineTo(x - 5, pad.top);
-          ctx.lineTo(x + 5, pad.top);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-      });
-
-      // 2. Schmerzlinie zeichnen
-      const pains = list.filter(e => e.category === "pain");
-      if (pains.length > 0) {
-        ctx.save();
-        ctx.strokeStyle = "#c43c35";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        pains.forEach((p, idx) => {
-          const x = getX(p.timestamp);
-          const y = getY(p.painLevel);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        pains.forEach(p => {
-          const x = getX(p.timestamp);
-          const y = getY(p.painLevel);
-          ctx.fillStyle = "#c43c35";
-          ctx.beginPath();
-          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        });
-        ctx.restore();
-      }
-
-      // 3. Stuhlgang-Punkte (Bristol 1–7 auf Skala 0–10 abgebildet)
-      const stools = list.filter(e => e.category === "stool");
-      stools.forEach(s => {
-        const x = getX(s.timestamp);
-        const y = getY(s.bristolType);
-        ctx.save();
-        ctx.fillStyle = "#8c5828";
-        ctx.beginPath();
-        ctx.roundRect(x - 5, y - 5, 10, 10, 3);
-        ctx.fill();
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.fillStyle = "#8c5828";
-        ctx.font = "bold 10px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("T" + s.bristolType, x, y - 9);
-        ctx.restore();
-      });
-
-      // 4. X-Achsen-Beschriftung (Start, Mitte, Ende)
-      ctx.fillStyle = "#526474";
-      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.textBaseline = "top";
-      const formatAxisTime = ts => {
-        const d = new Date(ts);
-        if (rangeFilter === "today") {
-          return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-        }
-        return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " +
-               d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-      };
-
-      ctx.textAlign = "left";
-      ctx.fillText(formatAxisTime(minT), pad.left, pad.top + plotH + 10);
-      ctx.textAlign = "right";
-      ctx.fillText(formatAxisTime(maxT), pad.left + plotW, pad.top + plotH + 10);
-    }
-
-    /* ==========================================================================
-       CHRONOLOGISCHER ZEITSTRAHL RENDERN
+       TAGESZEIT-MATRIX (FRÜH / MITTAGS / ABENDS / ZWISCHENDURCH) RENDERN
        ========================================================================== */
     function renderTimeline(rangeEntries = getFilteredByRange()) {
       const container = document.getElementById("timelineContainer");
@@ -1673,13 +1491,12 @@
         container.innerHTML = `
           <div class="empty-state">
             <p style="margin:0 0 6px 0; font-weight:600;">Keine Einträge für diese Auswahl gefunden.</p>
-            <p style="margin:0; font-size:0.88rem;">Nutzen Sie oben die Schnelleingabe, um Essen, Trinken, Schmerzen oder Stuhlgang zu erfassen.</p>
+            <p style="margin:0; font-size:0.88rem;">Nutzen Sie oben die Schnelleingabe und wählen Sie Früh, Mittags oder Abends.</p>
           </div>
         `;
         return;
       }
 
-      // Neueste Tage zuerst, innerhalb eines Tages chronologisch (morgens -> abends) für klares Musterlesen
       const groups = {};
       filtered.forEach(item => {
         if (!groups[item.date]) groups[item.date] = [];
@@ -1699,21 +1516,69 @@
           year: "numeric"
         });
 
-        html += `<div class="day-group">
-          <div class="day-heading">
-            <span>${formattedDate}</span>
-            <span style="font-weight:500; font-size:0.82rem;">${dayItems.length} Einträge</span>
-          </div>
-          <div class="timeline">`;
+        // Tages-Zusammenfassung berechnen
+        const dayPains = dayItems.filter(i => i.category === "pain");
+        const maxPain = dayPains.length ? Math.max(...dayPains.map(p => p.painLevel)) : null;
+        const dayStools = dayItems.filter(i => i.category === "stool");
+        const dayLacCount = dayItems.filter(i => (i.category === "food" || i.category === "drink") && i.lactose === "yes").length;
 
+        // Aufteilung in Früh, Mittags, Abends und Zwischendurch
+        const buckets = { morning: [], noon: [], evening: [], snack: [] };
         dayItems.forEach(item => {
-          html += renderTimelineItem(item);
+          const slot = item.mealSlot && buckets[item.mealSlot] ? item.mealSlot : inferMealSlotFromTime(item.time);
+          buckets[slot].push(item);
         });
 
-        html += `</div></div>`;
+        html += `<div class="day-overview-card">
+          <div class="day-overview-header">
+            <span class="day-overview-title">${formattedDate}</span>
+            <div class="day-overview-badges">
+              ${dayLacCount > 0 ? `<span class="badge badge-lac-yes">${dayLacCount}x Laktose</span>` : `<span class="badge badge-lac-no">Keine Laktose</span>`}
+              ${maxPain !== null ? `<span class="badge badge-pain">Max. Schmerz: ${maxPain}/10</span>` : ""}
+              <span class="badge badge-stool">${dayStools.length}x Stuhlgang</span>
+            </div>
+          </div>
+          <div class="slot-grid">
+            ${renderSlotColumn("Früh", buckets.morning)}
+            ${renderSlotColumn("Mittags", buckets.noon)}
+            ${renderSlotColumn("Abends", buckets.evening)}
+          </div>`;
+
+        if (buckets.snack.length > 0) {
+          html += `<div class="slot-extra-row">
+            <div style="font-weight:700; font-size:0.86rem; color:var(--text-muted);">Zwischendurch / Nacht (${buckets.snack.length})</div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:8px;">
+              ${buckets.snack.map(item => renderMiniEntry(item)).join("")}
+            </div>
+          </div>`;
+        }
+
+        html += `</div>`;
       });
 
       container.innerHTML = html;
+    }
+
+    function renderSlotColumn(slotTitle, items) {
+      const pains = items.filter(i => i.category === "pain");
+      const stools = items.filter(i => i.category === "stool");
+      const maxP = pains.length ? Math.max(...pains.map(p => p.painLevel)) : null;
+
+      return `
+        <div class="slot-col">
+          <div class="slot-col-header">
+            <span>${slotTitle}</span>
+            <div class="slot-col-summary">
+              ${maxP !== null ? `<span class="badge badge-pain">Schmerz ${maxP}/10</span>` : ""}
+              ${stools.length > 0 ? `<span class="badge badge-stool">${stools.length}x Stuhl</span>` : ""}
+            </div>
+          </div>
+          ${items.length === 0
+            ? `<div class="slot-empty">Keine Einträge</div>`
+            : items.map(item => renderMiniEntry(item)).join("")
+          }
+        </div>
+      `;
     }
 
     function escapeHTML(str) {
@@ -1725,12 +1590,12 @@
     }
 
     function renderLactoseBadge(lac) {
-      if (lac === "yes") return `<span class="badge badge-lac-yes">Enthält Laktose</span>`;
-      if (lac === "unsure") return `<span class="badge badge-lac-unsure">Laktose unsicher</span>`;
+      if (lac === "yes") return `<span class="badge badge-lac-yes">Laktose</span>`;
+      if (lac === "unsure") return `<span class="badge badge-lac-unsure">Unsicher</span>`;
       return `<span class="badge badge-lac-no">Laktosefrei</span>`;
     }
 
-    function renderTimelineItem(item) {
+    function renderMiniEntry(item) {
       let catBadge = "";
       let extraBadges = "";
       let mainTitle = "";
@@ -1738,45 +1603,45 @@
 
       if (item.category === "food") {
         catBadge = `<span class="badge badge-food">Essen</span>`;
-        extraBadges = renderLactoseBadge(item.lactose);
+        const qtyBadge = item.foodAmount ? `<span class="badge badge-qty">${escapeHTML(item.foodAmount)}</span>` : "";
+        extraBadges = qtyBadge + renderLactoseBadge(item.lactose);
         mainTitle = escapeHTML(item.foodName);
       } else if (item.category === "drink") {
         catBadge = `<span class="badge badge-drink">Trinken • ${item.drinkAmount} ml</span>`;
         extraBadges = renderLactoseBadge(item.lactose);
         mainTitle = escapeHTML(item.drinkName);
       } else if (item.category === "pain") {
-        catBadge = `<span class="badge badge-pain">Schmerz ${item.painLevel} / 10</span>`;
+        catBadge = `<span class="badge badge-pain">Schmerz ${item.painLevel}/10</span>`;
         const syms = (item.painSymptoms || []).join(", ");
         mainTitle = syms ? escapeHTML(syms) : `Schmerzstärke ${item.painLevel} von 10`;
       } else if (item.category === "stool") {
+        catBadge = `<span class="badge badge-stool">Stuhl Typ ${item.bristolType}</span>`;
         const bInfo = BRISTOL_TYPES.find(b => b.type === item.bristolType);
-        catBadge = `<span class="badge badge-stool">Stuhlgang • Typ ${item.bristolType}</span>`;
-        mainTitle = bInfo ? escapeHTML(bInfo.title) : `Bristol Typ ${item.bristolType}`;
+        mainTitle = bInfo ? escapeHTML(bInfo.title.replace(/^Typ \d+ – /, "")) : `Bristol Typ ${item.bristolType}`;
         if (item.stoolFlags && item.stoolFlags.length > 0) {
           extraBadges = `<span class="badge badge-lac-yes">${escapeHTML(item.stoolFlags.join(", "))}</span>`;
         }
       }
 
-      const noteHtml = item.note ? `<div class="tl-note">${escapeHTML(item.note)}</div>` : "";
+      const noteHtml = item.note ? `<div class="mini-entry-note">${escapeHTML(item.note)}</div>` : "";
 
       return `
-        <div class="tl-item ${hasLac ? "has-lactose" : ""}" data-cat="${item.category}">
-          <span class="tl-dot" aria-hidden="true"></span>
-          <div class="tl-main">
-            <div class="tl-top">
-              <span class="tl-time">${escapeHTML(item.time)} Uhr</span>
+        <div class="mini-entry ${hasLac ? "has-lactose" : ""}">
+          <div class="mini-entry-main">
+            <div class="mini-entry-top">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">${escapeHTML(item.time)}</span>
               ${catBadge}
               ${extraBadges}
             </div>
-            <div class="tl-title">${mainTitle}</div>
+            <div class="mini-entry-title">${mainTitle}</div>
             ${noteHtml}
           </div>
-          <div class="tl-actions">
+          <div class="mini-entry-actions">
             <button type="button" class="icon-btn" onclick="editEntry('${item.id}')" title="Bearbeiten" aria-label="Eintrag bearbeiten">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
             <button type="button" class="icon-btn btn-danger" onclick="askDeleteEntry('${item.id}')" title="Löschen" aria-label="Eintrag löschen">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>
           </div>
         </div>
@@ -1795,10 +1660,11 @@
       const sorted = [...entries].sort((a, b) => a.timestamp - b.timestamp);
       const headers = [
         "Datum",
+        "Tageszeit",
         "Uhrzeit",
         "Kategorie",
         "Beschreibung",
-        "Menge_ml",
+        "Menge",
         "Laktose",
         "Schmerz_0_bis_10",
         "Bristol_Typ_1_bis_7",
@@ -1816,13 +1682,16 @@
         let pain = "";
         let bristol = "";
         let flags = "";
+        const slotKey = e.mealSlot || inferMealSlotFromTime(e.time);
+        const slotLabel = MEAL_SLOTS[slotKey] ? MEAL_SLOTS[slotKey].label : slotKey;
 
         if (e.category === "food") {
           desc = e.foodName || "";
+          amount = e.foodAmount || "1x";
           lac = lacNames[e.lactose] || "";
         } else if (e.category === "drink") {
           desc = e.drinkName || "";
-          amount = e.drinkAmount || "";
+          amount = (e.drinkAmount || "") + " ml";
           lac = lacNames[e.lactose] || "";
         } else if (e.category === "pain") {
           desc = "Schmerzeintrag";
@@ -1837,6 +1706,7 @@
 
         return [
           e.date,
+          slotLabel,
           e.time,
           catNames[e.category] || e.category,
           desc,
@@ -1940,16 +1810,16 @@
           });
 
           const demo = [
-            makeItem(yesterday, "07:45", { category: "food", foodName: "Cornflakes mit normaler Vollmilch", lactose: "yes", note: "Frühstück vor der Schule" }),
-            makeItem(yesterday, "08:00", { category: "drink", drinkName: "Wasser", drinkAmount: 200, lactose: "no", note: "" }),
-            makeItem(yesterday, "09:30", { category: "pain", painLevel: 6, painSymptoms: ["Bauchkrämpfe", "Blähungen / Luft"], note: "Ca. 1,5 Std. nach der Milch" }),
-            makeItem(yesterday, "10:15", { category: "stool", bristolType: 6, stoolFlags: ["Sehr dringend"], note: "" }),
-            makeItem(yesterday, "13:00", { category: "food", foodName: "Hähnchen mit Reis und Karotten", lactose: "no", note: "" }),
-            makeItem(yesterday, "15:30", { category: "pain", painLevel: 2, painSymptoms: ["Grummeln"], note: "Deutlich besser" }),
-            makeItem(today, "07:30", { category: "food", foodName: "Toast mit laktosefreier Butter & Marmelade", lactose: "no", note: "" }),
-            makeItem(today, "07:35", { category: "drink", drinkName: "Fencheltee", drinkAmount: 250, lactose: "no", note: "" }),
-            makeItem(today, "11:00", { category: "stool", bristolType: 4, stoolFlags: [], note: "Normal" }),
-            makeItem(today, "12:15", { category: "pain", painLevel: 1, painSymptoms: [], note: "Fast beschwerdefrei" })
+            makeItem(yesterday, "07:45", { category: "food", mealSlot: "morning", foodName: "Cornflakes mit Vollmilch", foodAmount: "1 Schüssel", lactose: "yes", note: "Frühstück vor der Schule" }),
+            makeItem(yesterday, "08:00", { category: "drink", mealSlot: "morning", drinkName: "Wasser", drinkAmount: 200, lactose: "no", note: "" }),
+            makeItem(yesterday, "09:30", { category: "pain", mealSlot: "morning", painLevel: 6, painSymptoms: ["Bauchkrämpfe", "Blähungen / Luft"], note: "Ca. 1,5 Std. nach der Milch" }),
+            makeItem(yesterday, "10:15", { category: "stool", mealSlot: "morning", bristolType: 6, stoolFlags: ["Sehr dringend"], note: "" }),
+            makeItem(yesterday, "13:00", { category: "food", mealSlot: "noon", foodName: "Hähnchen mit Reis und Karotten", foodAmount: "1 Teller", lactose: "no", note: "" }),
+            makeItem(yesterday, "18:30", { category: "pain", mealSlot: "evening", painLevel: 2, painSymptoms: ["Grummeln"], note: "Abends deutlich besser" }),
+            makeItem(today, "07:30", { category: "food", mealSlot: "morning", foodName: "Toast mit laktosefreier Butter", foodAmount: "2 Scheiben", lactose: "no", note: "" }),
+            makeItem(today, "07:35", { category: "drink", mealSlot: "morning", drinkName: "Fencheltee", drinkAmount: 250, lactose: "no", note: "" }),
+            makeItem(today, "12:15", { category: "stool", mealSlot: "noon", bristolType: 4, stoolFlags: [], note: "Normal" }),
+            makeItem(today, "18:00", { category: "pain", mealSlot: "evening", painLevel: 1, painSymptoms: [], note: "Fast beschwerdefrei" })
           ];
 
           entries = [...entries, ...demo];
